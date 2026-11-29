@@ -1,0 +1,78 @@
+# The checks of .github/workflows/ci.yml on Tangled's spindle; keep the two in
+# step. Releases stay on GitHub: nothing here runs for a tag.
+#
+# AlmaLinux is a glibc system, so the Pythons uv downloads and RDKit's manylinux
+# wheels run as they do on ubuntu-latest. Nix images lack the loader and
+# libstdc++ that both expect.
+#
+# uv's installer for a pinned release checks the archive's SHA-256 and puts uv in
+# /usr/local/bin, on the PATH of every step. Bump the version in all three
+# workflows together; Dependabot does not read this file.
+#
+# Workflows cannot share fields, so each repeats its trigger and machine.
+workflows:
+  lint:
+    when:
+      - event: [push, pull_request]
+        branch: [main]
+    engine: microvm
+    image: almalinux10
+
+    steps:
+      - name: Install uv
+        command: curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
+
+      - name: Install dependencies
+        command: uv sync --locked
+
+      - name: Lint
+        command: uv run ruff check .
+
+      - name: Check formatting
+        command: uv run ruff format --check .
+
+      - name: Type-check
+        command: uv run mypy src tests
+
+  # The floor of `requires-python`. UV_PYTHON overrides .python-version.
+  test-py3.12:
+    when:
+      - event: [push, pull_request]
+        branch: [main]
+    engine: microvm
+    image: almalinux10
+
+    environment:
+      UV_PYTHON: "3.12"
+
+    steps:
+      - name: Install uv
+        command: curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
+
+      - name: Install dependencies
+        command: uv sync --locked
+
+      - name: Test
+        command: uv run pytest --cov
+
+  # The newest Python that RDKit publishes wheels for, which .python-version
+  # also names.
+  test-py3.15:
+    when:
+      - event: [push, pull_request]
+        branch: [main]
+    engine: microvm
+    image: almalinux10
+
+    environment:
+      UV_PYTHON: "3.15"
+
+    steps:
+      - name: Install uv
+        command: curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sudo env UV_UNMANAGED_INSTALL=/usr/local/bin sh
+
+      - name: Install dependencies
+        command: uv sync --locked
+
+      - name: Test
+        command: uv run pytest --cov

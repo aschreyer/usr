@@ -32,6 +32,10 @@ uvx pre-commit run --all-files
 - **Release notes group pull requests by label**, as `.github/release.yml`
   lists: label a `feat:` pull request `enhancement`, a `fix:` one `bug` and a
   `docs:` one `documentation`. Unlabelled ones go under "Other changes".
+- **GitHub is the primary forge; Tangled mirrors it.** `origin` pushes to both.
+  Releases run only on GitHub. `.tangled/workflows/ci.yml` runs the checks of
+  `.github/workflows/ci.yml`: change both together. Dependabot does not read
+  `.tangled/`; bump the uv version in its installer URLs by hand.
 - **Never push, tag or publish unless asked.**
 - **A measurement goes in the commit message**, never in a docstring or a
   comment, where nothing keeps it true.
@@ -166,4 +170,5 @@ tests/unit/       # Unit tests, mirroring src/usr/
 tests/data/       # SD files the tests read
 pyproject.toml    # Package, ruff, mypy, pytest and coverage configuration
 .github/          # CI, release and Dependabot
+.tangled/         # The same CI checks on Tangled's spindle; no release
 ```
