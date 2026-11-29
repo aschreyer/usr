@@ -1,5 +1,6 @@
 # The checks of .github/workflows/ci.yml on Tangled's spindle; keep the two in
-# step. Releases stay on GitHub: nothing here runs for a tag.
+# step. Releases stay on GitHub: nothing here runs for a tag. `manual` lists a
+# workflow in the Pipelines tab's Run workflow dialog, for any branch.
 #
 # AlmaLinux is a glibc system, so the Pythons uv downloads and RDKit's manylinux
 # wheels run as they do on ubuntu-latest. Nix images lack the loader and
@@ -15,6 +16,7 @@ workflows:
     when:
       - event: [push, pull_request]
         branch: [main]
+      - event: manual
     engine: microvm
     image: almalinux10
 
@@ -39,6 +41,7 @@ workflows:
     when:
       - event: [push, pull_request]
         branch: [main]
+      - event: manual
     engine: microvm
     image: almalinux10
 
@@ -61,6 +64,7 @@ workflows:
     when:
       - event: [push, pull_request]
         branch: [main]
+      - event: manual
     engine: microvm
     image: almalinux10
 
